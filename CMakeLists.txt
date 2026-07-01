@@ -20,7 +20,7 @@ cmake_minimum_required(VERSION 3.20)
 project(TealChannelStrip
     VERSION 1.0.0
     DESCRIPTION "TEAL Channel Strip — console-style channel processor"
-    LANGUAGES CXX)
+    LANGUAGES C CXX)   # JUCE needs C enabled (juceaide, module C sources)
 
 # ------------------------------------------------------------------ options ---
 option(TEAL_BUILD_PLUGIN "Build the JUCE plugin (VST3/AU/Standalone)" ON)

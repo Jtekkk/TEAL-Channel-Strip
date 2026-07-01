@@ -1,0 +1,32 @@
+name: CI
+
+# The DSP core is JUCE-independent, so the unit-test suite builds and runs with a
+# plain C++17 compiler on every platform — no JUCE checkout or plugin host needed.
+# This keeps the audio-processing algorithms verified on every push.
+
+on:
+  push:
+    branches: [ main, "claude/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  dsp-tests:
+    name: DSP unit tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, macos-latest, windows-latest ]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (tests only, no JUCE)
+        run: cmake -S . -B build-tests -DTEAL_BUILD_PLUGIN=OFF -DTEAL_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build tests
+        run: cmake --build build-tests --config Release -j
+
+      - name: Run tests
+        run: ctest --test-dir build-tests -C Release --output-on-failure
